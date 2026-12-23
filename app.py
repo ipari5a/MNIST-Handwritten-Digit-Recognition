@@ -18,43 +18,42 @@ st.set_page_config(
 
 
 # CNN Model Architecture
-class CNN_Kernel5(nn.Module):
+
+class CNN_3Conv(nn.Module):
 
     def __init__(self):
-        super(CNN_Kernel5, self).__init__()
+        super().__init__()
 
-        self.conv1 = nn.Conv2d(
-            1, 16, kernel_size=5, padding=2
-        )
+        self.conv1 = nn.Conv2d(1, 16, kernel_size=3, padding=1)
+        self.conv2 = nn.Conv2d(16, 32, kernel_size=3, padding=1)
+        self.conv3 = nn.Conv2d(32, 64, kernel_size=3, padding=1)
 
         self.pool = nn.MaxPool2d(2, 2)
 
-        self.conv2 = nn.Conv2d(
-            16, 32, kernel_size=5, padding=2
-        )
-
-        self.fc = nn.Linear(32 * 7 * 7, 10)
+        self.fc = nn.Linear(64 * 7 * 7, 10)
 
     def forward(self, x):
 
         x = self.pool(F.relu(self.conv1(x)))
         x = self.pool(F.relu(self.conv2(x)))
+        x = F.relu(self.conv3(x))
 
-        x = x.view(-1, 32 * 7 * 7)
+        x = x.view(-1, 64 * 7 * 7)
 
         x = self.fc(x)
 
         return x
 
 
+
 # Load Trained Model
 @st.cache_resource
 def load_model():
 
-    model = CNN_Kernel5()
+    model = CNN_3Conv()
 
     model.load_state_dict(
-        torch.load("cnn_exp6.pth", map_location="cpu")
+        torch.load("cnn_exp2.pth", map_location="cpu")
     )
 
     model.eval()
@@ -72,7 +71,7 @@ st.write(
     "Draw a digit from 0 to 9 and let the CNN model recognize it."
 )
 
-st.success("CNN Exp.6 model loaded successfully!")
+st.success("CNN Exp.2 model loaded successfully!")
 
 
 # Canvas Reset State
